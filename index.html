@@ -1,250 +1,1713 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <title>專案總覽系統</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專業專案管理儀表板</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        /* Custom scrollbar for main content */
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background-color: #f1f5f9;
+        }
+        /* Style for completed project label */
+        .status-completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+    </style>
 </head>
+<body class="flex h-screen overflow-hidden">
 
-<body class="flex bg-gray-100 min-h-screen">
-  <!-- 側邊欄 -->
-  <aside class="w-64 bg-gray-900 text-white flex flex-col">
-    <h1 class="text-xl font-bold p-6 border-b border-gray-700">專案總覽系統</h1>
-    <nav class="flex-1 p-4 space-y-2">
-      <button onclick="showSection('dashboard')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🏠 儀表板</button>
-      <button onclick="showSection('projects')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">📁 專案管理</button>
-      <button onclick="showSection('calendar')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🗓 行事曆</button>
-      <button onclick="showSection('managers')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">👥 管理人員</button>
-      <button onclick="showSection('aiReport')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🤖 AI 分析報告</button>
-      <button onclick="showSection('exchange')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">💬 資訊交流</button>
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="w-64 bg-gray-800 text-white flex flex-col shadow-xl">
+        <div class="p-6 text-xl font-bold border-b border-gray-700 bg-gray-900">
+            專案總覽系統
+        </div>
+        <ul class="flex flex-col p-4 space-y-2">
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700 bg-gray-700" data-view="dashboard">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7-8h14"></path></svg>
+                    <span>儀表板 (Dashboard)</span>
+                </span>
+            </li>
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700" data-view="projects">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    <span>專案管理 (Projects)</span>
+                </span>
+            </li>
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700" data-view="calendar">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span>行事曆 (Calendar)</span>
+                </span>
+            </li>
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700" data-view="managers">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2c0-.656-.126-1.283-.356-1.857M9 20h2v-2a3 3 0 00-5.356-1.857M9 20v-2c0-.656-.126-1.283-.356-1.857M9 14V5a2 2 0 012-2h2a2 2 0 012 2v9m-7 0h14"></path></svg>
+                    <span>人員管理 (Managers)</span>
+                </span>
+            </li>
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700" data-view="ai-analysis">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>AI 分析報告 (AI Report)</span>
+                </span>
+            </li>
+            <li class="nav-item cursor-pointer p-3 rounded-lg transition-colors hover:bg-gray-700" data-view="exchange">
+                <span class="flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                    <span>資訊交流 (Exchange)</span>
+                </span>
+            </li>
+        </ul>
+        <div class="mt-auto p-4 text-sm text-gray-400 border-t border-gray-700">
+            <div class="text-center">
+                <p class="text-xs opacity-75">專案管理系統</p>
+                <p class="text-xs opacity-50">多用戶即時協作</p>
+            </div>
+        </div>
     </nav>
-  </aside>
 
-  <!-- 主畫面 -->
-  <main class="flex-1 p-8 overflow-y-auto">
-    <!-- 儀表板 -->
-    <section id="dashboard" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">專案儀表板</h2>
-      <div id="dashboardData" class="grid grid-cols-4 gap-4"></div>
-    </section>
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto main-content p-8">
+        <header class="mb-8 border-b pb-4">
+            <h1 id="page-title" class="text-3xl font-semibold text-gray-800">儀表板</h1>
+        </header>
 
-    <!-- 專案管理 -->
-    <section id="projects" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">專案管理</h2>
+        <!-- View Containers -->
+        <div id="dashboard-view" class="view-content" style="display: block;"></div>
+        <div id="projects-view" class="view-content" style="display: none;"></div>
+        <div id="project-detail-view" class="view-content" style="display: none;"></div>
+        <div id="calendar-view" class="view-content" style="display: none;"></div>
+        <div id="managers-view" class="view-content" style="display: none;"></div>
+        <div id="ai-analysis-view" class="view-content" style="display: none;"></div>
+        <div id="exchange-view" class="view-content" style="display: none;"></div>
 
-      <div class="grid grid-cols-2 gap-6">
-        <!-- 左邊：專案表單 -->
-        <div class="bg-white p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold text-indigo-600 mb-4">新增 / 修改專案</h3>
-          <input id="pId" placeholder="專案ID" class="border w-full p-2 mb-2 rounded">
-          <input id="pName" placeholder="專案名稱" class="border w-full p-2 mb-2 rounded">
-          <input id="pHost" placeholder="主持人" class="border w-full p-2 mb-2 rounded">
-          <input id="pManager" placeholder="管理人" class="border w-full p-2 mb-2 rounded">
-          <input id="pPersonnel" type="number" placeholder="人事費" class="border w-full p-2 mb-2 rounded">
-          <input id="pOperating" type="number" placeholder="業務費" class="border w-full p-2 mb-2 rounded">
-          <input id="pEquipment" type="number" placeholder="設備費" class="border w-full p-2 mb-4 rounded">
-          <div class="flex space-x-2">
-            <button onclick="addOrUpdateProject()" class="bg-green-600 text-white px-4 py-2 rounded">儲存</button>
-            <button onclick="clearProjectForm()" class="bg-gray-400 text-white px-4 py-2 rounded">清除</button>
-          </div>
+        <!-- Modal for Confirmation/Message -->
+        <div id="app-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+            <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full">
+                <h3 class="text-lg font-semibold mb-3" id="modal-title">訊息</h3>
+                <p id="modal-message" class="text-gray-700 mb-4">操作成功！</p>
+                <div class="flex justify-end space-x-3">
+                    <button id="modal-cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors hidden">取消</button>
+                    <button id="modal-confirm-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">確定</button>
+                </div>
+            </div>
         </div>
 
-        <!-- 右邊：專案清單 -->
-        <div class="bg-white p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold text-gray-700 mb-4">目前專案</h3>
-          <div id="projectList" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
+    </main>
 
-    <!-- 行事曆 -->
-    <section id="calendar" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">行事曆</h2>
-      <div id="eventList" class="bg-white p-6 rounded shadow"></div>
-    </section>
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        // 移除認證相關導入，使用無認證模式
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, runTransaction, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    <!-- 管理人員 -->
-    <section id="managers" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">專案管理人</h2>
-      <div class="grid grid-cols-2 gap-8">
-        <div class="bg-white p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold text-indigo-600 mb-4">新增管理人</h3>
-          <input id="managerNameInput" placeholder="輸入姓名" class="border w-full p-2 mb-4 rounded">
-          <button onclick="addManager()" class="w-full bg-green-600 text-white py-2 rounded">新增</button>
-        </div>
-        <div class="bg-white p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold text-gray-800 mb-4">管理人清單</h3>
-          <ul id="managerList" class="space-y-2"></ul>
-        </div>
-      </div>
-    </section>
+        // Set Firebase log level to Debug for visibility
+        setLogLevel('Debug');
 
-    <!-- AI 分析報告 -->
-    <section id="aiReport" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">AI 分析報告</h2>
-      <div class="grid grid-cols-2 gap-6 mb-6">
-        <canvas id="costPieChart" class="bg-white p-4 rounded shadow"></canvas>
-        <canvas id="topProgressChart" class="bg-white p-4 rounded shadow"></canvas>
-      </div>
-      <div class="bg-white p-6 rounded shadow mb-6">
-        <h3 class="text-lg font-semibold mb-3">Gemini AI 自動摘要</h3>
-        <div id="aiSummary" class="text-gray-700">載入中...</div>
-      </div>
-      <div class="bg-white p-6 rounded shadow">
-        <h3 class="text-lg font-semibold mb-3">AI 自動建議區</h3>
-        <textarea id="aiInput" rows="3" class="w-full border p-2 rounded mb-3" placeholder="輸入要讓 AI 延伸分析的內容..."></textarea>
-        <button onclick="getAiFeedback()" class="bg-blue-600 text-white px-4 py-2 rounded">送出分析</button>
-        <div id="aiFeedback" class="mt-4 text-gray-700"></div>
-      </div>
-    </section>
+        // --- Firebase Configuration (Hardcoded for local testing/deployment) ---
+        // 替換動態環境變數為您的專案設定，以解決本地運行時的錯誤。
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgkP_rbLLX3DiVgjI6pS2DsWlzx3W1p3Q",
+            authDomain: "deepen-the-project.firebaseapp.com",
+            projectId: "deepen-the-project",
+            storageBucket: "deepen-the-project.firebasestorage.app",
+            messagingSenderId: "564360098713",
+            appId: "1:564360098713:web:1493da775d97d90cd41908",
+        };
+        
+        // Use project ID as a consistent application identifier for Firestore paths
+        const appId = firebaseConfig.projectId; 
+        
+        // The initialAuthToken is usually provided by the hosting environment, keep it optional.
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- NEW: Apps Script Bridge URL ---
+        // TODO: 請替換成您部署 Google Apps Script Web App 後取得的 URL
+        const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyQQc0sDEySBTvAGP_XTZOQtq82iuZcP5WKoewZ2mm84LTPt9NJ6KkN-CDHwor0R6i4/exec'; 
 
-    <!-- 資訊交流 -->
-    <section id="exchange" class="hidden">
-      <h2 class="text-2xl font-bold mb-6">資訊交流</h2>
-      <div class="bg-white p-6 rounded shadow text-gray-700">
-        <p>這裡可放置公告、更新紀錄或教學文件連結。</p>
-      </div>
-    </section>
-  </main>
+        // --- Firebase Initialization ---
+        let app, db;
+        
+        // --- Local Storage Keys for Offline Persistence ---
+        const STORAGE_KEYS = {
+            PROJECTS: 'ttaiwan_projects',
+            MANAGERS: 'ttaiwan_managers', 
+            MESSAGES: 'ttaiwan_messages',
+            LAST_SYNC: 'ttaiwan_last_sync'
+        };
 
-  <!-- Script -->
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyQQc0sDEySBTvAGP_XTZOQtq82iuZcP5WKoewZ2mm84LTPt9NJ6KkN-CDHwor0R6i4/exec";
+        // --- Offline Data Management ---
+        const saveToLocalStorage = (key, data) => {
+            try {
+                localStorage.setItem(key, JSON.stringify({
+                    data: data,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                console.warn('無法保存到本地存儲:', error);
+            }
+        };
 
-    function showSection(id){
-      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-      if(id==='dashboard') loadDashboard();
-      if(id==='projects') loadProjects();
-      if(id==='calendar') loadEvents();
-      if(id==='managers') loadManagers();
-      if(id==='aiReport') loadAIReport();
-    }
+        const loadFromLocalStorage = (key) => {
+            try {
+                const stored = localStorage.getItem(key);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    return parsed.data;
+                }
+            } catch (error) {
+                console.warn('無法從本地存儲讀取:', error);
+            }
+            return null;
+        };
 
-    document.addEventListener("DOMContentLoaded",()=>showSection('dashboard'));
+        const loadOfflineData = () => {
+            console.log('Loading offline data...');
+            
+            // Load projects
+            const storedProjects = loadFromLocalStorage(STORAGE_KEYS.PROJECTS);
+            if (storedProjects) {
+                allProjects = storedProjects;
+                calculateTotalMetrics(allProjects);
+                console.log(`已載入 ${allProjects.length} 個離線專案`);
+            }
+            
+            // Load managers
+            const storedManagers = loadFromLocalStorage(STORAGE_KEYS.MANAGERS);
+            if (storedManagers) {
+                availableManagers = storedManagers;
+                console.log(`已載入 ${availableManagers.length} 個離線管理者`);
+            }
+            
+            // Load messages  
+            const storedMessages = loadFromLocalStorage(STORAGE_KEYS.MESSAGES);
+            if (storedMessages) {
+                exchangeMessages = storedMessages;
+                console.log(`已載入 ${exchangeMessages.length} 個離線訊息`);
+            }
+        };
 
-    /* 儀表板 */
-    async function loadDashboard(){
-      const res = await fetch(`${API_URL}?action=getDashboardData`);
-      const data = await res.json();
-      const d = data.totals;
-      document.getElementById("dashboardData").innerHTML = `
-        <div class='bg-white p-6 rounded shadow'><h3>專案總數</h3><p class='text-2xl font-bold'>${d.totalProjects}</p></div>
-        <div class='bg-white p-6 rounded shadow'><h3>總預算</h3><p class='text-2xl font-bold'>${d.totalBudget}</p></div>
-        <div class='bg-white p-6 rounded shadow'><h3>已支出</h3><p class='text-2xl font-bold'>${d.totalSpent}</p></div>
-        <div class='bg-white p-6 rounded shadow'><h3>平均進度</h3><p class='text-2xl font-bold'>${d.avgProgress.toFixed(1)}%</p></div>`;
-    }
+        if (Object.keys(firebaseConfig).length > 0) {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            console.log("Firebase 已初始化，準備連接到共享資料庫");
+        } else {
+            console.error("Firebase configuration is missing.");
+        }
 
-    /* 專案管理 */
-    async function loadProjects(){
-      const res = await fetch(`${API_URL}?action=getDashboardData`);
-      const data = await res.json();
-      const list = document.getElementById("projectList");
-      list.innerHTML = data.projects.map(p=>`
-        <div class='p-3 border-b flex justify-between'>
-          <span><strong>${p.id}</strong> ${p.name} (${p.manager}) - ${p.progress||0}%</span>
-          <div>
-            <button onclick='fillProjectForm(${JSON.stringify(p)})' class='text-blue-500'>編輯</button>
-            <button onclick='deleteProject("${p.id}")' class='text-red-500 ml-2'>刪除</button>
-          </div>
-        </div>`).join('');
-    }
+        // --- Data State ---
+        let allProjects = [];
+        let availableManagers = []; // 新增: 管理人列表狀態
+        let totalMetrics = {
+            totalProjects: 0,
+            totalBudget: 0,
+            personnel: { budget: 0, spent: 0, balance: 0 },
+            operating: { budget: 0, spent: 0, balance: 0 },
+            equipment: { budget: 0, spent: 0, balance: 0 },
+        };
+        let currentView = 'dashboard';
+        let selectedProjectId = null;
+        let calendarEvents = [];
+        let exchangeMessages = [];
 
-    function fillProjectForm(p){
-      for(let key in p){
-        const el=document.getElementById('p'+key.charAt(0).toUpperCase()+key.slice(1));
-        if(el) el.value=p[key];
-      }
-    }
+        // --- Utility Functions ---
 
-    function clearProjectForm(){
-      ["pId","pName","pHost","pManager","pPersonnel","pOperating","pEquipment"].forEach(id=>document.getElementById(id).value="");
-    }
+        /**
+         * Formats a number as a currency string (Taiwan locale for clarity).
+         * @param {number} amount
+         * @returns {string}
+         */
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', minimumFractionDigits: 0 }).format(amount);
+        };
 
-    async function addOrUpdateProject(){
-      const id=document.getElementById("pId").value.trim();
-      const name=document.getElementById("pName").value.trim();
-      if(!id||!name)return alert("請輸入專案ID與名稱！");
-      const params=new URLSearchParams({
-        id,name,
-        host:document.getElementById("pHost").value,
-        manager:document.getElementById("pManager").value,
-        personnel:document.getElementById("pPersonnel").value||0,
-        operating:document.getElementById("pOperating").value||0,
-        equipment:document.getElementById("pEquipment").value||0
-      });
-      await fetch(`${API_URL}?action=updateProject&${params.toString()}`);
-      clearProjectForm();loadProjects();loadDashboard();
-    }
+        /**
+         * Shows a custom modal instead of alert/confirm.
+         * @param {string} title
+         * @param {string} message
+         * @param {boolean} showCancel
+         * @returns {Promise<boolean>}
+         */
+        const showModal = (title, message, showCancel = false) => {
+            return new Promise(resolve => {
+                const modal = document.getElementById('app-modal');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
 
-    async function deleteProject(id){
-      if(!confirm("確定刪除？"))return;
-      await fetch(`${API_URL}?action=deleteProject&id=${id}`);
-      loadProjects();loadDashboard();
-    }
+                const confirmBtn = document.getElementById('modal-confirm-btn');
+                const cancelBtn = document.getElementById('modal-cancel-btn');
 
-    /* 行事曆 */
-    async function loadEvents(){
-      const res=await fetch(`${API_URL}?action=getEvents`);
-      const data=await res.json();
-      document.getElementById("eventList").innerHTML=data.events.map(e=>`
-        <div class='p-3 bg-white mb-2 rounded shadow'>${e.date}：${e.item} (${e.owner})</div>`).join('');
-    }
+                confirmBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    resolve(true);
+                };
 
-    /* 管理人 */
-    async function loadManagers(){
-      const res=await fetch(`${API_URL}?action=getManagers`);
-      const data=await res.json();
-      const list=document.getElementById("managerList");
-      list.innerHTML=data.managers.map(m=>`
-        <li class='flex justify-between items-center p-3 bg-gray-50 rounded-lg'>
-          <span>${m.managerName}</span>
-          <button onclick='deleteManager("${m.managerName}")' class='text-red-500 hover:text-red-700'>刪除</button>
-        </li>`).join('');
-    }
+                if (showCancel) {
+                    cancelBtn.classList.remove('hidden');
+                    cancelBtn.onclick = () => {
+                        modal.classList.add('hidden');
+                        resolve(false);
+                    };
+                } else {
+                    cancelBtn.classList.add('hidden');
+                }
 
-    async function addManager(){
-      const name=document.getElementById("managerNameInput").value.trim();
-      if(!name)return alert("請輸入姓名！");
-      await fetch(`${API_URL}?action=addManager&name=${encodeURIComponent(name)}`);
-      document.getElementById("managerNameInput").value="";
-      loadManagers();
-    }
+                modal.classList.remove('hidden');
+            });
+        };
 
-    async function deleteManager(name){
-      await fetch(`${API_URL}?action=deleteManager&name=${encodeURIComponent(name)}`);
-      loadManagers();
-    }
+        /**
+         * Switches the main view and updates the navigation and title.
+         * @param {string} view
+         */
+        const switchView = (view, projectId = null) => {
+            currentView = view;
+            selectedProjectId = projectId;
 
-    /* AI 分析 */
-    async function loadAIReport(){
-      const res=await fetch(`${API_URL}?action=getDashboardData`);
-      const data=await res.json();
-      const d=data.totals;
+            document.querySelectorAll('.view-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('bg-gray-700'));
 
-      new Chart(document.getElementById('costPieChart'),{
-        type:'pie',
-        data:{labels:['人事費','業務費','設備費'],datasets:[{data:[d.personnel.budget,d.operating.budget,d.equipment.budget],backgroundColor:['#f87171','#60a5fa','#34d399']}]}
-      });
+            document.getElementById('page-title').textContent = getPageTitle(view);
 
-      const top5=data.projects.sort((a,b)=>b.progress-a.progress).slice(0,5);
-      new Chart(document.getElementById('topProgressChart'),{
-        type:'bar',
-        data:{labels:top5.map(p=>p.name),datasets:[{label:'進度 (%)',data:top5.map(p=>p.progress),backgroundColor:'#3b82f6'}]}
-      });
+            if (view === 'project-detail') {
+                 document.getElementById('project-detail-view').style.display = 'block';
+                 renderProjectDetail(projectId);
+                 document.querySelector(`.nav-item[data-view="projects"]`).classList.add('bg-gray-700');
+            } else {
+                document.getElementById(`${view}-view`).style.display = 'block';
+                document.querySelector(`.nav-item[data-view="${view}"]`).classList.add('bg-gray-700');
 
-      const summaryRes=await fetch(`${API_URL}?action=getGeminiSummary`);
-      const summary=await summaryRes.json();
-      document.getElementById("aiSummary").innerText=summary.summary;
-    }
+                if (view === 'dashboard') renderDashboard();
+                if (view === 'projects') renderProjectsList();
+                if (view === 'calendar') renderCalendar();
+                if (view === 'exchange') renderExchange();
+                if (view === 'ai-analysis') renderAIAnalysis();
+                if (view === 'managers') renderManagersView(); // 渲染管理人管理頁面
+            }
+        };
 
-    async function getAiFeedback(){
-      const text=document.getElementById("aiInput").value.trim();
-      if(!text)return alert("請輸入分析內容！");
-      document.getElementById("aiFeedback").innerText="AI 分析中...";
-      setTimeout(()=>document.getElementById("aiFeedback").innerText=`AI 建議：「${text}」可聚焦於跨部門合作與資源優化。`,1200);
-    }
-  </script>
+        const getPageTitle = (view) => {
+            switch (view) {
+                case 'dashboard': return '專案管理儀表板';
+                case 'projects': return '專案列表與新增';
+                case 'project-detail':
+                    const project = allProjects.find(p => p.id === selectedProjectId);
+                    return `專案詳情: ${project ? project.title : 'N/A'}`;
+                case 'calendar': return '專案行事曆與指派';
+                case 'managers': return '專案人員管理';
+                case 'ai-analysis': return 'AI 專案活動分析報告';
+                case 'exchange': return '資訊交流區 (留言板)';
+                default: return '儀表板';
+            }
+        };
+
+        // --- Firebase/Auth Setup ---
+
+        // --- 資料遷移函數：將本地資料移到共享集合 ---
+        const migrateDataToShared = async () => {
+            console.log("檢查是否需要資料遷移...");
+            
+            // 檢查共享集合是否已有資料
+            try {
+                const sharedProjectsSnapshot = await getDocs(collection(db, getSharedCollectionPath('projects')));
+                const sharedManagersSnapshot = await getDocs(collection(db, getSharedCollectionPath('managers')));
+                
+                console.log(`共享專案集合有 ${sharedProjectsSnapshot.size} 個文檔`);
+                console.log(`共享管理者集合有 ${sharedManagersSnapshot.size} 個文檔`);
+                
+                // 如果共享集合為空，嘗試從本地存儲恢復資料
+                if (sharedProjectsSnapshot.empty) {
+                    console.log("共享專案集合為空，嘗試從本地存儲恢復資料...");
+                    
+                    const localProjects = loadFromLocalStorage(STORAGE_KEYS.PROJECTS);
+                    
+                    if (localProjects && localProjects.length > 0) {
+                        console.log(`從本地存儲找到 ${localProjects.length} 個專案，開始遷移到共享集合...`);
+                        for (const project of localProjects) {
+                            try {
+                                // 確保專案有必要的欄位
+                                const migratedProject = {
+                                    ...project,
+                                    createdAt: project.createdAt || serverTimestamp(),
+                                    updatedAt: serverTimestamp()
+                                };
+                                
+                                await setDoc(doc(db, getSharedCollectionPath('projects'), project.id), migratedProject);
+                                console.log(`專案 ${project.id} 遷移成功`);
+                            } catch (error) {
+                                console.error(`專案 ${project.id} 遷移失敗:`, error);
+                            }
+                        }
+                    } else {
+                        console.log("本地存儲中沒有找到專案資料");
+                    }
+                }
+                
+                if (sharedManagersSnapshot.empty) {
+                    console.log("共享管理者集合為空，嘗試從本地存儲恢復資料...");
+                    
+                    const localManagers = loadFromLocalStorage(STORAGE_KEYS.MANAGERS);
+                    
+                    if (localManagers && localManagers.length > 0) {
+                        console.log(`從本地存儲找到 ${localManagers.length} 個管理者，開始遷移到共享集合...`);
+                        for (const manager of localManagers) {
+                            try {
+                                const managerId = manager.id || manager.name;
+                                await setDoc(doc(db, getSharedCollectionPath('managers'), managerId), {
+                                    name: manager.name,
+                                    createdAt: serverTimestamp()
+                                });
+                                console.log(`管理者 ${manager.name} 遷移成功`);
+                            } catch (error) {
+                                console.error(`管理者 ${manager.name} 遷移失敗:`, error);
+                            }
+                        }
+                    } else {
+                        console.log("本地存儲中沒有找到管理者資料，將使用預設管理者");
+                    }
+                }
+                
+            } catch (error) {
+                console.error("資料遷移檢查失敗:", error);
+                console.log("遷移失敗，但系統仍會繼續運行");
+            }
+        };
+
+        // --- 無認證模式初始化函數 ---
+        const initializeNoAuthSystem = async () => {
+            console.log("啟動無認證模式，直接連接到共享資料庫");
+            
+            if (!db) {
+                console.error("Firebase 尚未初始化");
+                return;
+            }
+            
+            // 先嘗試資料遷移
+            await migrateDataToShared();
+            
+            console.log("開始監聽共享資料...");
+            
+            // 直接開始監聽共享資料
+            listenToSharedData();
+            listenToManagers();
+            listenToPublicMessages();
+            
+            // 初始化管理者（如果需要的話）
+            if (!localStorage.getItem('managers_initialized')) {
+                try {
+                    await seedInitialManagers();
+                    localStorage.setItem('managers_initialized', 'true');
+                } catch (error) {
+                    console.error("初始化管理者失敗:", error);
+                }
+            }
+            
+            // 渲染初始界面
+            switchView(currentView);
+        };
+
+
+        // --- New: Managers Seeding Function (UPDATED: Use shared collection) ---
+        const seedInitialManagers = async () => {
+            if (!db) return;
+
+            try {
+                const managerCollectionRef = collection(db, getSharedCollectionPath('managers'));
+                
+                // 檢查是否已存在任何管理人
+                const snapshot = await getDocs(managerCollectionRef);
+                console.log(`檢查共享管理者集合，找到 ${snapshot.size} 個管理者`);
+                
+                if (snapshot.empty) {
+                    console.log("管理者集合為空，初始化預設管理者...");
+                    const initialList = ["蔡雅雯", "陳乃菁", "吳曉琪", "蘇琬淳", "楊穎潔"];
+                    for (const name of initialList) {
+                        // 使用 name 作為 Document ID，方便管理和刪除
+                        await setDoc(doc(managerCollectionRef, name), { 
+                            name: name, 
+                            createdAt: serverTimestamp() 
+                        });
+                    }
+                    console.log(`成功初始化 ${initialList.length} 個預設管理者到共享集合`);
+                } else {
+                    console.log("共享管理者集合已存在資料，跳過初始化");
+                }
+            } catch (error) {
+                console.error("Error seeding initial managers:", error);
+            }
+        };
+
+
+        // --- Firestore Data Listeners (Real-time) ---
+
+        // --- Data Collection Paths (UPDATED: Use Public Collections for Shared Data) ---
+        const getPrivateCollectionPath = (collectionName) => `artifacts/${appId}/users/${userId}/${collectionName}`;
+        const getPublicCollectionPath = (collectionName) => `artifacts/${appId}/public/data/${collectionName}`;
+        
+        // --- IMPORTANT: Use shared collections for multi-user real-time data ---
+        const getSharedCollectionPath = (collectionName) => `artifacts/${appId}/shared/${collectionName}`;
+
+        // --- Google Sheets Sync Function ---
+        const syncToGoogleSheets = async (projects) => {
+            if (!APPS_SCRIPT_WEB_APP_URL || projects.length === 0) return;
+            
+            try {
+                const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'syncProjects',
+                        projects: projects,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Google Sheets 同步成功:', result);
+                } else {
+                    console.warn('Google Sheets 同步失敗:', response.status);
+                }
+            } catch (error) {
+                console.warn('Google Sheets 同步錯誤:', error);
+            }
+        };
+
+        const listenToSharedData = () => {
+            if (!db) return;
+
+            console.log('開始監聽共享專案資料...');
+            // CHANGED: Use shared collection for projects so all users see the same data
+            const q = collection(db, getSharedCollectionPath('projects'));
+            onSnapshot(q, (snapshot) => {
+                const projects = [];
+                snapshot.forEach(doc => {
+                    projects.push({ id: doc.id, ...doc.data() });
+                });
+                allProjects = projects;
+                calculateTotalMetrics(projects);
+                
+                // Save to local storage for offline persistence
+                saveToLocalStorage(STORAGE_KEYS.PROJECTS, projects);
+                saveToLocalStorage(STORAGE_KEYS.LAST_SYNC, Date.now());
+                
+                // Sync to Google Sheets
+                syncToGoogleSheets(projects);
+                
+                // Re-render the current view to reflect data changes
+                if (currentView === 'dashboard') renderDashboard();
+                if (currentView === 'projects') renderProjectsList();
+                if (currentView === 'project-detail' && selectedProjectId) renderProjectDetail(selectedProjectId);
+                if (currentView === 'calendar') renderCalendar(); // Re-render calendar on data change
+                
+                console.log(`已同步 ${projects.length} 個專案到本地存儲和 Google Sheets`);
+            }, (error) => {
+                console.error("Error listening to projects:", error);
+                // On error, try to load from local storage
+                loadOfflineData();
+            });
+        };
+
+        // NEW: Listener for Managers (UPDATED: Use shared collection)
+        const listenToManagers = () => {
+            if (!db) return;
+
+            const q = query(collection(db, getSharedCollectionPath('managers')), orderBy('createdAt', 'asc'));
+            onSnapshot(q, (snapshot) => {
+                availableManagers = [];
+                snapshot.forEach(doc => {
+                    availableManagers.push({ id: doc.id, name: doc.data().name });
+                });
+                
+                // Save to local storage
+                saveToLocalStorage(STORAGE_KEYS.MANAGERS, availableManagers);
+                
+                // Re-render views that depend on manager list
+                if (currentView === 'projects') renderProjectsList();
+                if (currentView === 'calendar') renderCalendar();
+                if (currentView === 'managers') renderManagersView();
+                
+                console.log(`已同步 ${availableManagers.length} 個管理者到本地存儲`);
+            }, (error) => {
+                console.error("Error listening to managers:", error);
+                // On error, try to load from local storage
+                const storedManagers = loadFromLocalStorage(STORAGE_KEYS.MANAGERS);
+                if (storedManagers) {
+                    availableManagers = storedManagers;
+                }
+            });
+        };
+
+        const listenToPublicMessages = () => {
+            if (!db) return;
+
+            const q = query(collection(db, getPublicCollectionPath('messages')), orderBy('timestamp', 'desc'), limit(50));
+            onSnapshot(q, (snapshot) => {
+                exchangeMessages = [];
+                snapshot.forEach(doc => {
+                    exchangeMessages.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Save to local storage
+                saveToLocalStorage(STORAGE_KEYS.MESSAGES, exchangeMessages);
+                
+                if (currentView === 'exchange') renderExchange();
+                
+                console.log(`已同步 ${exchangeMessages.length} 個訊息到本地存儲`);
+            }, (error) => {
+                console.error("Error listening to messages:", error);
+                // On error, try to load from local storage
+                const storedMessages = loadFromLocalStorage(STORAGE_KEYS.MESSAGES);
+                if (storedMessages) {
+                    exchangeMessages = storedMessages;
+                }
+            });
+        };
+
+
+        // --- Core Metric Calculation ---
+
+        const calculateTotalMetrics = (projects) => {
+            let totalProjects = projects.length;
+            let totalBudget = 0;
+            let p_budget = 0, p_spent = 0;
+            let o_budget = 0, o_spent = 0;
+            let e_budget = 0, e_spent = 0;
+
+            projects.forEach(p => {
+                const bp = p.budget_personnel || 0;
+                const bo = p.budget_operating || 0;
+                const be = p.budget_equipment || 0;
+
+                // NEW: Recalculate spent based on the detailed expenses array for accuracy
+                let projectSpent = { personnel: 0, operating: 0, equipment: 0 };
+                (p.expenses || []).forEach(exp => {
+                    projectSpent[exp.type] += exp.amount;
+                });
+                
+                p_budget += bp; // Sum up all budgets
+                o_budget += bo;
+                e_budget += be;
+
+                p_spent += projectSpent.personnel;
+                o_spent += projectSpent.operating;
+                e_spent += projectSpent.equipment;
+
+                totalBudget += bp + bo + be;
+            });
+
+            totalMetrics = {
+                totalProjects,
+                totalBudget,
+                personnel: { budget: p_budget, spent: p_spent, balance: p_budget - p_spent },
+                operating: { budget: o_budget, spent: o_spent, balance: o_budget - o_spent },
+                equipment: { budget: e_budget, spent: e_spent, balance: e_budget - e_spent },
+            };
+        };
+
+
+        // --- View Rendering Functions ---
+
+        // 1. Dashboard View
+        const renderDashboard = () => {
+            const m = totalMetrics;
+
+            const metricCard = (title, value, unit) => `
+                <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-indigo-500 transition-shadow duration-300 hover:shadow-xl">
+                    <p class="text-sm font-medium text-gray-500">${title}</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">${value}</p>
+                    ${unit ? `<p class="text-xs text-gray-400 mt-1">${unit}</p>` : ''}
+                </div>
+            `;
+
+            const expenseCard = (title, data) => {
+                const percentage = data.budget > 0 ? ((data.spent / data.budget) * 100).toFixed(1) : 0;
+                const balanceClass = data.balance >= 0 ? 'text-green-600' : 'text-red-600';
+                return `
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-indigo-400">
+                        <h4 class="text-xl font-semibold mb-4 text-gray-800">${title}</h4>
+                        <div class="space-y-3">
+                            <p class="text-md flex justify-between">
+                                <span class="font-medium text-gray-600">總預算:</span> 
+                                <span class="font-bold">${formatCurrency(data.budget)}</span>
+                            </p>
+                            <p class="text-md flex justify-between">
+                                <span class="font-medium text-gray-600">已填報金額:</span> 
+                                <span class="font-bold text-yellow-600">${formatCurrency(data.spent)}</span>
+                            </p>
+                            <p class="text-lg flex justify-between border-t pt-3 mt-3">
+                                <span class="font-bold text-gray-700">餘額:</span> 
+                                <span class="font-extrabold ${balanceClass}">${formatCurrency(data.balance)}</span>
+                            </p>
+                        </div>
+                        <div class="mt-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-indigo-500 rounded-full" style="width: ${Math.min(percentage, 100)}%;"></div>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">支出比例: ${percentage}%</p>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const html = `
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    ${metricCard('專案總數', m.totalProjects, '個')}
+                    ${metricCard('所有專案預算總計', formatCurrency(m.totalBudget), 'TWD')}
+                    ${metricCard('人事費總餘額', formatCurrency(m.personnel.balance), m.personnel.balance >= 0 ? '狀況良好' : '已超支')}
+                    ${metricCard('業務費總餘額', formatCurrency(m.operating.balance), m.operating.balance >= 0 ? '狀況良好' : '已超支')}
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    ${expenseCard('人事費 (Personnel)', m.personnel)}
+                    ${expenseCard('業務費 (Operating)', m.operating)}
+                    ${expenseCard('設備費 (Equipment)', m.equipment)}
+                </section>
+                
+                <section class="mt-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">專案概況</h2>
+                    <div id="dashboard-project-list" class="bg-white p-4 rounded-xl shadow-lg overflow-x-auto">
+                        ${renderProjectSummaryTable()}
+                    </div>
+                </section>
+            `;
+
+            document.getElementById('dashboard-view').innerHTML = html;
+        };
+
+        const renderProjectSummaryTable = () => {
+            // UPDATED: Create a dropdown structure for project list if there are many projects (mock limit: 10)
+            if (allProjects.length === 0) {
+                return '<p class="text-gray-500 text-center py-4">目前沒有專案。請到專案管理頁面新增。</p>';
+            }
+
+            const projectsToDisplay = allProjects.filter(p => p.status !== 'completed');
+            const completedProjects = allProjects.filter(p => p.status === 'completed');
+
+            const headerClass = "px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider";
+            const cellClass = "px-4 py-2 whitespace-nowrap text-sm text-gray-800";
+
+            const createTableBody = (projects) => projects.map(p => {
+                const totalBudget = (p.budget_personnel || 0) + (p.budget_operating || 0) + (p.budget_equipment || 0);
+                // NEW: Use aggregate spent from metrics calculation
+                const totalSpent = (p.expenses || []).reduce((sum, exp) => sum + exp.amount, 0);
+                const balance = totalBudget - totalSpent;
+                const balanceClass = balance >= 0 ? 'text-green-600' : 'text-red-600';
+                
+                const managersDisplay = (p.managers && Array.isArray(p.managers)) ? p.managers.join(', ') : (p.manager || 'N/A');
+                
+                return `
+                    <tr class="hover:bg-indigo-50 cursor-pointer ${p.status === 'completed' ? 'opacity-70' : ''}" onclick="window.switchView('project-detail', '${p.id}')">
+                        <td class="${cellClass} font-medium">${p.title || 'N/A'} 
+                            ${p.status === 'completed' ? '<span class="status-completed text-xs font-bold px-2 py-0.5 rounded-full ml-2">已結案</span>' : ''}
+                        </td>
+                        <td class="${cellClass}">${p.host || 'N/A'}</td>
+                        <td class="${cellClass}">${managersDisplay}</td>
+                        <td class="${cellClass}">${formatCurrency(totalBudget)}</td>
+                        <td class="${cellClass} text-yellow-600">${formatCurrency(totalSpent)}</td>
+                        <td class="${cellClass} ${balanceClass} font-semibold">${formatCurrency(balance)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+
+            let html = `
+                <table class="min-w-full divide-y divide-gray-200 mb-6">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="${headerClass}">計畫題目</th>
+                            <th class="${headerClass}">計畫主持人</th>
+                            <th class="${headerClass}">專案管理人</th>
+                            <th class="${headerClass}">總預算</th>
+                            <th class="${headerClass}">總花費</th>
+                            <th class="${headerClass}">餘額</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${createTableBody(projectsToDisplay)}
+                    </tbody>
+                </table>
+            `;
+
+            if (completedProjects.length > 0) {
+                 html += `
+                    <details class="mt-4 border rounded-lg">
+                        <summary class="p-3 cursor-pointer bg-gray-100 font-semibold text-gray-700 hover:bg-gray-200">
+                            已結案專案 (${completedProjects.length} 個) - 點擊展開/收合
+                        </summary>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="${headerClass}">計畫題目</th>
+                                        <th class="${headerClass}">計畫主持人</th>
+                                        <th class="${headerClass}">專案管理人</th>
+                                        <th class="${headerClass}">總預算</th>
+                                        <th class="${headerClass}">總花費</th>
+                                        <th class="${headerClass}">餘額</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    ${createTableBody(completedProjects)}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                 `;
+            }
+
+            return html;
+        };
+        
+
+        // 2. Projects List View and New Project Form
+        const renderProjectsList = () => {
+            const html = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- New Project Form -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg h-fit">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增專案計畫</h2>
+                        <form id="new-project-form" class="space-y-4">
+                            <input type="text" id="project_id" placeholder="計畫編號 (Project ID)" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            <input type="text" id="project_title" placeholder="計畫題目 (Title)" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            <input type="text" id="project_host" placeholder="計畫主持人 (Host)" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            
+                            <!-- NEW: Multi-select dropdown for Project Managers -->
+                            <h3 class="font-semibold pt-2 text-gray-700">專案管理人</h3>
+                            <select id="project_managers" multiple required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 h-32 text-sm">
+                                ${availableManagers.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}
+                            </select>
+                            <p class="text-xs text-gray-500 -mt-3">按住 Ctrl/Cmd (或在行動裝置上長按) 可多選專案管理人 (至少選一位)。</p>
+
+                            <h3 class="font-semibold pt-2 text-gray-700">預算金額 (Budget)</h3>
+                            <!-- UPDATED: Added clear text labels (Point 1) -->
+                            <label for="budget_personnel" class="block text-sm font-medium text-gray-700">人事費補助金額</label>
+                            <input type="number" id="budget_personnel" placeholder="請輸入人事費總預算" required min="0" value="0" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            
+                            <label for="budget_operating" class="block text-sm font-medium text-gray-700">業務費補助金額</label>
+                            <input type="number" id="budget_operating" placeholder="請輸入業務費總預算" required min="0" value="0" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            
+                            <label for="budget_equipment" class="block text-sm font-medium text-gray-700">設備費補助金額</label>
+                            <input type="number" id="budget_equipment" placeholder="請輸入設備費總預算" required min="0" value="0" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            
+                            <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                                <span id="project-submit-text">新增計畫</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Project List Table -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-gray-800">現有專案列表</h2>
+                        <div id="project-list-table-container" class="overflow-x-auto">
+                            ${renderProjectListTable()}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('projects-view').innerHTML = html;
+
+            document.getElementById('new-project-form').onsubmit = handleNewProject;
+        };
+        
+        const renderProjectListTable = () => {
+            if (allProjects.length === 0) {
+                return '<p class="text-gray-500 text-center py-12">請在左側表單新增第一個專案。</p>';
+            }
+
+            const headerClass = "px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider";
+            const cellClass = "px-4 py-2 whitespace-nowrap text-sm";
+
+            return `
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="${headerClass}">計畫編號</th>
+                            <th class="${headerClass}">計畫題目</th>
+                            <th class="${headerClass}">主持人 / 管理人</th>
+                            <th class="${headerClass}">總預算</th>
+                            <th class="${headerClass}">狀態</th>
+                            <th class="${headerClass}">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${allProjects.map(p => {
+                            const totalBudget = (p.budget_personnel || 0) + (p.budget_operating || 0) + (p.budget_equipment || 0);
+                            
+                            // 顯示多個管理人
+                            const managersDisplay = (p.managers && Array.isArray(p.managers)) ? p.managers.join(', ') : (p.manager || 'N/A');
+                            const statusLabel = p.status === 'completed' ? '已結案' : '執行中';
+                            const statusClass = p.status === 'completed' ? 'status-completed' : 'bg-blue-100 text-blue-800';
+
+                            return `
+                                <tr class="hover:bg-gray-50">
+                                    <td class="${cellClass} font-medium">${p.id || 'N/A'}</td>
+                                    <td class="${cellClass} text-indigo-600 hover:underline cursor-pointer" onclick="window.switchView('project-detail', '${p.id}')">${p.title || 'N/A'}</td>
+                                    <td class="${cellClass}">${p.host} / ${managersDisplay}</td>
+                                    <td class="${cellClass} text-right">${formatCurrency(totalBudget)}</td>
+                                    <td class="${cellClass}">
+                                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${statusClass}">${statusLabel}</span>
+                                    </td>
+                                    <td class="${cellClass}">
+                                        <button onclick="window.switchView('project-detail', '${p.id}')" class="text-indigo-600 hover:text-indigo-900 text-xs font-medium mr-2">詳情</button>
+                                        <button onclick="window.handleDeleteProject('${p.id}', '${p.title}')" class="text-red-600 hover:text-red-900 text-xs font-medium">刪除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        };
+
+        const handleNewProject = async (e) => {
+            e.preventDefault();
+            
+            const submitText = document.getElementById('project-submit-text');
+            submitText.textContent = '新增中...';
+            submitText.disabled = true;
+
+            const managerSelect = document.getElementById('project_managers');
+            const selectedManagers = Array.from(managerSelect.selectedOptions).map(option => option.value);
+
+            if (selectedManagers.length === 0) {
+                await showModal('錯誤', '請至少選擇一位專案管理人。');
+                submitText.textContent = '新增計畫';
+                submitText.disabled = false;
+                return;
+            }
+
+            const projectData = {
+                id: document.getElementById('project_id').value.trim(), 
+                title: document.getElementById('project_title').value,
+                host: document.getElementById('project_host').value,
+                managers: selectedManagers,
+                budget_personnel: parseInt(document.getElementById('budget_personnel').value) || 0,
+                budget_operating: parseInt(document.getElementById('budget_operating').value) || 0,
+                budget_equipment: parseInt(document.getElementById('budget_equipment').value) || 0,
+                // NEW: Initialize status and expenses
+                status: 'active', 
+                memo: '',
+                expenses: [], 
+                createdAt: serverTimestamp(),
+            };
+            
+            try {
+                // Use the project ID as the Firestore document ID for easy reference, but check if it already exists
+                const docRef = doc(db, getSharedCollectionPath('projects'), projectData.id);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    await showModal('錯誤', `計畫編號 ${projectData.id} 已存在，請使用不同的編號。`);
+                    return;
+                }
+
+                await setDoc(docRef, projectData);
+                document.getElementById('new-project-form').reset();
+                await showModal('成功', `專案「${projectData.title}」已成功新增！`);
+            } catch (error) {
+                console.error("Error adding project:", error);
+                await showModal('錯誤', '新增專案失敗。請檢查連線或輸入資料。');
+            } finally {
+                submitText.textContent = '新增計畫';
+                submitText.disabled = false;
+            }
+        };
+
+        const handleDeleteProject = async (projectId, projectTitle) => {
+            const confirmed = await showModal('確認刪除', `您確定要刪除專案「${projectTitle}」嗎？此操作不可逆轉。`, true);
+            if (!confirmed) return;
+
+            try {
+                await deleteDoc(doc(db, getSharedCollectionPath('projects'), projectId));
+                await showModal('成功', `專案「${projectTitle}」已成功刪除。`);
+            } catch (error) {
+                console.error("Error deleting project:", error);
+                await showModal('錯誤', '刪除專案失敗。');
+            }
+        };
+        window.handleDeleteProject = handleDeleteProject; // Expose to global scope for HTML event
+
+        // 3. Project Detail View and Expense Logging
+        const renderProjectDetail = (projectId) => {
+            const project = allProjects.find(p => p.id === projectId);
+            if (!project) {
+                document.getElementById('project-detail-view').innerHTML = '<div class="text-center py-12 text-gray-500">找不到此專案。</div>';
+                return;
+            }
+            
+            // NEW: Calculate spent from expenses array
+            const projectSpent = (project.expenses || []).reduce((acc, exp) => {
+                acc[exp.type] = (acc[exp.type] || 0) + exp.amount;
+                return acc;
+            }, { personnel: 0, operating: 0, equipment: 0 });
+
+            const totalBudget = (project.budget_personnel || 0) + (project.budget_operating || 0) + (project.budget_equipment || 0);
+            const totalSpent = projectSpent.personnel + projectSpent.operating + projectSpent.equipment;
+            const totalBalance = totalBudget - totalSpent;
+            
+            const expenseBlock = (title, key) => {
+                const budget = project[`budget_${key}`] || 0;
+                const spent = projectSpent[key] || 0; // Use calculated spent
+                const balance = budget - spent;
+                const percentage = budget > 0 ? ((spent / budget) * 100).toFixed(1) : 0;
+                const balanceClass = balance >= 0 ? 'text-green-600' : 'text-red-600';
+                
+                return `
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <h5 class="font-semibold text-lg mb-2 text-gray-800">${title}</h5>
+                        <p class="text-sm">預算: <span class="font-medium">${formatCurrency(budget)}</span></p>
+                        <p class="text-sm">已花費: <span class="font-medium text-yellow-600">${formatCurrency(spent)}</span></p>
+                        <p class="text-sm font-bold mt-1 ${balanceClass}">餘額: ${formatCurrency(balance)}</p>
+                        <div class="h-2 bg-gray-300 rounded-full mt-2">
+                            <div class="h-2 bg-indigo-500 rounded-full" style="width: ${Math.min(percentage, 100)}%;"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">進度: ${percentage}%</p>
+                    </div>
+                `;
+            };
+
+            // 顯示多個管理人
+            const managersDisplay = (project.managers && Array.isArray(project.managers)) ? project.managers.join(', ') : (project.manager || 'N/A');
+            
+            const isCompleted = project.status === 'completed';
+            const statusText = isCompleted ? '已結案' : '執行中';
+            const statusClass = isCompleted ? 'status-completed' : 'bg-blue-100 text-blue-800';
+            const toggleButtonText = isCompleted ? '重啟專案' : '結案專案';
+            const toggleButtonClass = isCompleted ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-red-600 hover:bg-red-700';
+
+            const expenseHistory = (project.expenses || []).sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
+
+            const html = `
+                <button onclick="window.switchView('projects')" class="mb-4 text-indigo-600 hover:text-indigo-800 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    返回專案列表
+                </button>
+
+                <div class="bg-white p-6 rounded-xl shadow-xl ${isCompleted ? 'border-2 border-green-500' : ''}">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-2xl font-bold text-indigo-600">${project.title} (${project.id})</h2>
+                        <span class="text-lg font-bold px-3 py-1 rounded-full ${statusClass}">${statusText}</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6 pb-4 border-b">
+                        <p><strong>主持人:</strong> ${project.host}</p>
+                        <p><strong>管理人:</strong> ${managersDisplay}</p>
+                        <p><strong>總預算:</strong> <span class="font-bold">${formatCurrency(totalBudget)}</span></p>
+                        <p><strong>總餘額:</strong> <span class="font-bold ${totalBalance >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(totalBalance)}</span></p>
+                    </div>
+
+                    <!-- Expense Overview -->
+                    <h3 class="text-xl font-semibold mb-3">經費細項總覽</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                        ${expenseBlock('人事費', 'personnel')}
+                        ${expenseBlock('業務費', 'operating')}
+                        ${expenseBlock('設備費', 'equipment')}
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Expense Logging Form -->
+                        <div class="p-4 border rounded-xl shadow-inner ${isCompleted ? 'opacity-50 pointer-events-none' : ''}">
+                            <h3 class="text-xl font-semibold mb-3 border-b pb-2">填報此次花費 (Expense Logging)</h3>
+                            <form id="expense-log-form" data-project-id="${projectId}" data-project-title="${project.title}" class="space-y-4">
+                                <select id="expense_type" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+                                    <option value="" disabled selected>選擇花費類別</option>
+                                    <option value="personnel">人事費</option>
+                                    <option value="operating">業務費</option>
+                                    <option value="equipment">設備費</option>
+                                </select>
+                                <input type="number" id="expense_amount" placeholder="此次花費金額" required min="1" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+                                <textarea id="expense_memo" rows="2" placeholder="花費細項備註 (例如：購買設備型號)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"></textarea>
+                                <button type="submit" class="w-full bg-green-600 text-white p-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-md">
+                                    <span id="expense-submit-text">確認填報與記錄</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Project Memo & Status Update -->
+                        <div class="p-4 border rounded-xl shadow-inner">
+                            <h3 class="text-xl font-semibold mb-3 border-b pb-2">專案備註與狀態</h3>
+                            <form id="project-memo-form" data-project-id="${projectId}" class="space-y-4">
+                                <label for="project_memo" class="block text-sm font-medium text-gray-700">專案總備註</label>
+                                <textarea id="project_memo" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">${project.memo || ''}</textarea>
+                                <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                                    儲存備註
+                                </button>
+                            </form>
+                            
+                            <button onclick="window.handleToggleProjectStatus('${projectId}', '${isCompleted ? 'active' : 'completed'}', '${project.title}')" 
+                                class="w-full mt-4 p-3 rounded-lg font-semibold text-white transition-colors shadow-md ${toggleButtonClass}">
+                                ${toggleButtonText}
+                            </button>
+                            <p class="text-xs text-gray-500 mt-2 text-center">結案後無法再進行花費填報。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Expense History -->
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-semibold mb-3 border-t pt-4">花費細項記錄 (${expenseHistory.length} 筆)</h3>
+                        <div class="overflow-x-auto bg-gray-50 rounded-lg p-2 max-h-96">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">日期</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">類別</th>
+                                        <th class="px-4 py-2 text-right text-xs font-medium text-gray-600 uppercase">金額</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">備註/細項</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    ${expenseHistory.length === 0 ? `
+                                        <tr><td colspan="4" class="text-center py-4 text-gray-500">目前沒有花費記錄。</td></tr>
+                                    ` : expenseHistory.map(exp => `
+                                        <tr>
+                                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-800">${exp.timestamp?.toDate ? exp.timestamp.toDate().toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}</td>
+                                            <td class="px-4 py-2 whitespace-nowrap text-sm text-indigo-600">${exp.type === 'personnel' ? '人事費' : exp.type === 'operating' ? '業務費' : '設備費'}</td>
+                                            <td class="px-4 py-2 whitespace-nowrap text-sm text-right font-semibold">${formatCurrency(exp.amount)}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">${exp.memo || '-'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('project-detail-view').innerHTML = html;
+            document.getElementById('expense-log-form').onsubmit = handleExpenseLog;
+            document.getElementById('project-memo-form').onsubmit = handleUpdateProjectMemo;
+        };
+
+        const handleUpdateProjectMemo = async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const projectId = form.getAttribute('data-project-id');
+            const memo = document.getElementById('project_memo').value;
+            
+            try {
+                const docRef = doc(db, getSharedCollectionPath('projects'), projectId);
+                await updateDoc(docRef, { memo: memo });
+                await showModal('成功', '專案備註已成功儲存。');
+            } catch (error) {
+                console.error("Error updating memo:", error);
+                await showModal('錯誤', '儲存備註失敗。');
+            }
+        };
+        window.handleUpdateProjectMemo = handleUpdateProjectMemo; // Expose globally
+
+        const handleToggleProjectStatus = async (projectId, newStatus, projectTitle) => {
+            const actionText = newStatus === 'completed' ? '結案' : '重啟';
+            const confirmed = await showModal('確認操作', `您確定要${actionText}專案「${projectTitle}」嗎？`, true);
+            if (!confirmed) return;
+            
+            try {
+                const docRef = doc(db, getSharedCollectionPath('projects'), projectId);
+                await updateDoc(docRef, { status: newStatus });
+                await showModal('成功', `專案「${projectTitle}」已成功${actionText}。`);
+            } catch (error) {
+                console.error(`Error ${actionText} project:`, error);
+                await showModal('錯誤', `${actionText}專案失敗。`);
+            }
+        };
+        window.handleToggleProjectStatus = handleToggleProjectStatus; // Expose globally
+
+        // --- UPDATED: Expense Logging with Apps Script Sync ---
+        const syncToAppsScript = async (expenseData) => {
+             if (APPS_SCRIPT_WEB_APP_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+                console.warn("Apps Script URL未設定，跳過同步。");
+                return false;
+             }
+             
+             try {
+                 const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                     method: 'POST',
+                     mode: 'no-cors', // 必須使用 no-cors 模式來呼叫 Apps Script Web App
+                     cache: 'no-cache',
+                     headers: {
+                         'Content-Type': 'application/x-www-form-urlencoded' // Apps Script 期望的 content-type
+                     },
+                     // Apps Script 偏好接收 form-encoded 格式，但我們直接發送 JSON 讓 GAS 處理
+                     body: JSON.stringify(expenseData) 
+                 });
+
+                 // 因為使用 mode: 'no-cors'，我們無法讀取 response.json() 或 status
+                 // 只能假設請求已發送成功。GAS 服務會在背景寫入 Sheet。
+                 console.log("Apps Script request sent (status unknown due to no-cors mode).");
+                 return true;
+
+             } catch (error) {
+                 console.error("Apps Script 同步呼叫失敗:", error);
+                 return false;
+             }
+        };
+
+        const handleExpenseLog = async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const projectId = form.getAttribute('data-project-id');
+            const projectTitle = form.getAttribute('data-project-title'); // NEW
+            const expenseType = document.getElementById('expense_type').value;
+            const expenseAmount = parseInt(document.getElementById('expense_amount').value) || 0;
+            const expenseMemo = document.getElementById('expense_memo').value.trim();
+            const submitText = document.getElementById('expense-submit-text');
+
+            if (!expenseType || expenseAmount <= 0) {
+                await showModal('錯誤', '請選擇花費類別並輸入有效的金額。');
+                return;
+            }
+
+            submitText.textContent = '填報中...';
+            submitText.disabled = true;
+            
+            const docRef = doc(db, getSharedCollectionPath('projects'), projectId);
+            const newExpense = {
+                type: expenseType,
+                amount: expenseAmount,
+                memo: expenseMemo,
+                timestamp: serverTimestamp()
+            };
+            
+            // 準備 Apps Script 需要的資料
+            const syncData = {
+                projectId: projectId,
+                projectTitle: projectTitle,
+                expenseType: expenseType,
+                amount: expenseAmount,
+                memo: expenseMemo,
+                timestamp: new Date().toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' }),
+            };
+            
+            let firestoreSuccess = false;
+            let syncSuccess = false;
+
+            try {
+                // 1. Firestore 交易 (確保資料庫完整性)
+                await runTransaction(db, async (transaction) => {
+                    const projectDoc = await transaction.get(docRef);
+                    if (!projectDoc.exists()) {
+                        throw "Project does not exist!";
+                    }
+                    
+                    const currentExpenses = projectDoc.data().expenses || [];
+                    const updatedExpenses = [...currentExpenses, newExpense];
+                    
+                    transaction.update(docRef, { expenses: updatedExpenses });
+                });
+                
+                firestoreSuccess = true;
+                
+                // 2. Apps Script 同步 (背景執行，不影響前端流程)
+                syncSuccess = await syncToAppsScript(syncData);
+                
+                form.reset();
+                
+                const syncMsg = syncSuccess ? " (資料已發送至 Google Sheets)" : " (Google Sheets 同步請求發送失敗或 URL 未設定)";
+                await showModal('成功', `已成功記錄一筆 ${formatCurrency(expenseAmount)} 的花費細項！${syncMsg}`);
+
+            } catch (error) {
+                console.error("Transaction failed:", error);
+                await showModal('錯誤', '填報花費失敗。請檢查連線或資料。');
+            } finally {
+                submitText.textContent = '確認填報與記錄';
+                submitText.disabled = false;
+            }
+        };
+
+
+        // 4. Calendar View
+        const renderCalendar = () => {
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            
+            // This is a simple client-side calendar representation
+            const renderMonth = (year, month) => {
+                const firstDay = new Date(year, month, 1).getDay(); // 0 (Sun) to 6 (Sat)
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const monthName = new Date(year, month).toLocaleString('zh-TW', { month: 'long' });
+                
+                let calendarCells = '';
+                
+                // Add blank days for padding
+                for (let i = 0; i < firstDay; i++) {
+                    calendarCells += '<div class="h-24 p-2 border"></div>';
+                }
+
+                // Add days
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const events = allProjects.flatMap(p => 
+                        (p.calendar_events || []).filter(e => e.date === fullDate).map(e => ({...e, projectTitle: p.title}))
+                    );
+
+                    calendarCells += `
+                        <div class="h-24 p-2 border relative overflow-y-auto hover:bg-indigo-50 transition-colors cursor-pointer" 
+                            onclick="window.showCalendarModal('${fullDate}')" 
+                            title="點擊新增事項">
+                            <p class="text-sm font-semibold">${day}</p>
+                            <div class="space-y-0.5 mt-1">
+                                ${events.map(e => `
+                                    <div class="text-xs truncate bg-indigo-100 text-indigo-800 px-1 rounded" title="${e.projectTitle}: ${e.task} (${e.manager})">
+                                        ${e.task}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <h3 class="text-2xl font-bold mb-4 text-center text-gray-800">${year} 年 ${monthName}</h3>
+                    <div class="grid grid-cols-7 text-center font-medium text-sm mb-2 text-gray-600">
+                        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                    </div>
+                    <div class="grid grid-cols-7 border-t border-l">
+                        ${calendarCells}
+                    </div>
+                `;
+            };
+
+            const html = `
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-3 bg-white p-6 rounded-xl shadow-lg">
+                        ${renderMonth(year, month)}
+                    </div>
+                    
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增排程事項</h3>
+                        <form id="calendar-event-form" class="space-y-4">
+                            <select id="event_project_id" required class="w-full p-2 border border-gray-300 rounded-lg">
+                                <option value="" disabled selected>指派給專案...</option>
+                                ${allProjects.map(p => `<option value="${p.id}">${p.title} (${(p.managers || []).join(', ')})</option>`).join('')} 
+                            </select>
+                            <input type="date" id="event_date" required class="w-full p-2 border border-gray-300 rounded-lg">
+                            <input type="text" id="event_task" placeholder="事項描述或計畫名稱" required class="w-full p-2 border border-gray-300 rounded-lg">
+                            <!-- NEW: Dropdown for assigning the specific task manager -->
+                            <select id="event_manager" class="w-full p-2 border border-gray-300 rounded-lg">
+                                <option value="" selected>指派給管理人 (選填)</option>
+                                ${availableManagers.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}
+                            </select>
+                            <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                                新增事項
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.getElementById('calendar-view').innerHTML = html;
+            document.getElementById('calendar-event-form').onsubmit = handleCalendarEvent;
+        };
+
+        const showCalendarModal = (date) => {
+            const dateInput = document.getElementById('event_date');
+            if (dateInput) dateInput.value = date;
+            
+            // Switch to the form view (simple approach) or just show a message
+            showModal('新增排程', `請在右側表單填寫 ${date} 的事項。`);
+        }
+        window.showCalendarModal = showCalendarModal;
+
+        const handleCalendarEvent = async (e) => {
+            e.preventDefault();
+            const projectId = document.getElementById('event_project_id').value;
+            const date = document.getElementById('event_date').value;
+            const task = document.getElementById('event_task').value;
+            // UPDATED: Get manager from new dropdown
+            const manager = document.getElementById('event_manager').value || '未指定'; 
+            
+            if (!projectId || !date || !task) {
+                await showModal('錯誤', '請填寫所有必填欄位。');
+                return;
+            }
+
+            const docRef = doc(db, getSharedCollectionPath('projects'), projectId);
+            const newEvent = { date, task, manager, eventId: Date.now() };
+
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const projectDoc = await transaction.get(docRef);
+                    if (!projectDoc.exists()) throw "Project does not exist!";
+                    
+                    const currentEvents = projectDoc.data().calendar_events || [];
+                    const updatedEvents = [...currentEvents, newEvent];
+                    
+                    transaction.update(docRef, { calendar_events: updatedEvents });
+                });
+                
+                document.getElementById('calendar-event-form').reset();
+                await showModal('成功', `排程事項「${task}」已成功新增到 ${date}。`);
+            } catch (error) {
+                console.error("Error adding calendar event:", error);
+                await showModal('錯誤', '新增排程事項失敗。');
+            }
+        };
+
+        // --- Manager Management Functions ---
+        const handleAddManager = async (e) => {
+            console.log('handleAddManager 函數被調用');
+            e.preventDefault();
+            const name = document.getElementById('new_manager_name').value.trim();
+            
+            console.log(`嘗試新增管理人: ${name}`);
+            
+            if (!name) {
+                console.log('管理人姓名為空');
+                await showModal('錯誤', '請輸入管理人姓名。');
+                return;
+            }
+
+            console.log(`可用管理人列表:`, availableManagers);
+            if (availableManagers.some(m => m.name === name)) {
+                console.log(`管理人 ${name} 已存在`);
+                await showModal('錯誤', `管理人 ${name} 已存在。`);
+                return;
+            }
+
+            if (!db) {
+                console.error("Firebase 資料庫未初始化");
+                await showModal('錯誤', 'Firebase 資料庫未初始化，請檢查網路連線。');
+                return;
+            }
+
+            const collectionPath = getSharedCollectionPath('managers');
+            const managerCollectionRef = collection(db, collectionPath);
+            console.log(`管理人集合路徑: ${collectionPath}`);
+            
+            try {
+                // Use name as doc ID for simplicity in management view
+                const docRef = doc(managerCollectionRef, name);
+                console.log(`準備寫入管理人文檔: ${name}`);
+                
+                const managerData = { 
+                    name: name, 
+                    createdAt: serverTimestamp() 
+                };
+                
+                console.log('準備寫入的資料:', managerData);
+                
+                await setDoc(docRef, managerData);
+                
+                console.log(`管理人 ${name} 寫入成功`);
+                document.getElementById('add-manager-form').reset();
+                await showModal('成功', `管理人 ${name} 已成功新增！`);
+            } catch (error) {
+                console.error("Error adding manager:", error);
+                console.error("Error details:", {
+                    code: error.code,
+                    message: error.message,
+                    stack: error.stack
+                });
+                await showModal('錯誤', `新增管理人失敗：${error.message}`);
+            }
+        };
+
+        const handleDeleteManager = async (managerId, managerName) => {
+            const confirmed = await showModal('確認刪除', `您確定要刪除管理人「${managerName}」嗎？建議檢查所有專案並重新指派相關專案管理人。`, true);
+            if (!confirmed) return;
+
+            try {
+                await deleteDoc(doc(db, getSharedCollectionPath('managers'), managerId));
+                await showModal('成功', `管理人「${managerName}」已成功刪除。`);
+            } catch (error) {
+                console.error("Error deleting manager:", error);
+                await showModal('錯誤', '刪除管理人失敗。');
+            }
+        };
+        window.handleDeleteManager = handleDeleteManager; // Expose to global scope for HTML event
+
+        // 5. New View: Manager Management (managers-view)
+        const renderManagersView = () => {
+            const html = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Manager Form -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg h-fit">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增專案管理人</h2>
+                        <form id="add-manager-form" class="space-y-4">
+                            <input type="text" id="new_manager_name" placeholder="輸入管理人姓名" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            <button type="submit" id="add-manager-btn" class="w-full bg-green-600 text-white p-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-md">
+                                新增管理人
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Manager List -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-gray-800">現有專案管理人 (${availableManagers.length} 位)</h2>
+                        <ul class="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                            ${availableManagers.length === 0 ? '<li class="text-gray-500 py-4 text-center">目前沒有管理人</li>' :
+                                availableManagers.map(m => `
+                                    <li class="flex justify-between items-center p-3 border rounded-lg bg-gray-50">
+                                        <span class="font-medium text-gray-800">${m.name}</span>
+                                        <button onclick="window.handleDeleteManager('${m.id}', '${m.name}')" class="text-red-600 hover:text-red-800 text-sm font-medium p-1 rounded-md transition-colors hover:bg-red-100">
+                                            刪除
+                                        </button>
+                                    </li>
+                                `).join('')
+                            }
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.getElementById('managers-view').innerHTML = html;
+            
+            // 確保表單和按鈕事件綁定
+            const form = document.getElementById('add-manager-form');
+            
+            if (form) {
+                // 移除舊的事件監聽器（如果有的話）
+                form.onsubmit = null;
+                
+                // 測試函數是否可存取
+                console.log('handleAddManager 函數是否存在:', typeof handleAddManager);
+                
+                // 添加表單提交事件監聽器
+                form.addEventListener('submit', (e) => {
+                    console.log('表單提交事件被觸發');
+                    handleAddManager(e);
+                });
+                console.log('管理人表單事件已綁定');
+            } else {
+                console.error('找不到 add-manager-form 表單');
+            }
+        };
+
+
+
+        // 6. AI Analysis View (Mock Implementation)
+        const renderAIAnalysis = () => {
+            const html = `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">AI 專案活動分析報告</h2>
+                    <p class="text-gray-600 mb-4">此功能將使用 AI 根據您的專案數據與活動 (例如行事曆事件、費用填報) 生成一份每週/每月分析報告或計畫建議。計畫執行時間為：<span class="font-bold text-red-500">114/09/01 - 115/12/31</span>。</p>
+                    
+                    <div class="flex space-x-4 mb-4">
+                        <select id="report_period" class="p-2 border rounded-lg">
+                            <option value="weekly">每週報告</option>
+                            <option value="monthly">每月報告</option>
+                        </select>
+                        <button id="generate-ai-report" class="bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                            生成報告
+                        </button>
+                    </div>
+
+                    
+                    <div id="ai-report-output" class="mt-6 p-4 border border-gray-200 rounded-lg bg-gray-50 min-h-[200px]">
+                        <p class="text-gray-500">點擊上方按鈕開始生成報告...</p>
+                    </div>
+                    
+                    <div id="ai-loading-indicator" class="mt-4 hidden flex items-center text-indigo-600">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        報告生成中，請稍候...
+                    </div>
+                </div>
+            `;
+            document.getElementById('ai-analysis-view').innerHTML = html;
+            document.getElementById('generate-ai-report').onclick = generateAIReport;
+        };
+
+        const generateAIReport = async () => {
+            const outputDiv = document.getElementById('ai-report-output');
+            const loadingIndicator = document.getElementById('ai-loading-indicator');
+            const generateButton = document.getElementById('generate-ai-report');
+            const period = document.getElementById('report_period').value === 'weekly' ? '每週' : '每月';
+
+            outputDiv.innerHTML = '';
+            loadingIndicator.classList.remove('hidden');
+            generateButton.disabled = true;
+
+            // Construct a comprehensive prompt based on current data
+            const projectSummaries = allProjects.map(p => {
+                const totalBudget = (p.budget_personnel || 0) + (p.budget_operating || 0) + (p.budget_equipment || 0);
+                const totalSpent = (p.expenses || []).reduce((sum, exp) => sum + exp.amount, 0); // NEW: Use detailed expense sum
+                const events = (p.calendar_events || []).map(e => `[${e.date}] ${e.task} (${e.manager})`).join('; ');
+                
+                const managers = (p.managers && Array.isArray(p.managers)) ? p.managers.join(', ') : (p.manager || '無');
+                const status = p.status === 'completed' ? '已結案' : '執行中';
+                const expenseCount = (p.expenses || []).length;
+
+                return `
+                    - 計畫題目: ${p.title}
+                    - 狀態: ${status}
+                    - 管理人: ${managers}
+                    - 總預算: ${totalBudget}
+                    - 已花費: ${totalSpent} (餘額: ${totalBudget - totalSpent})
+                    - 費用筆數: ${expenseCount}
+                    - ${period}主要活動/排程: ${events || '無'}
+                `;
+            }).join('\n');
+            
+            const systemPrompt = `你是一位專業的專案經理助理 AI。請根據提供的專案數據，生成一份詳盡的「${period}專案活動分析與建議報告」。報告應包含：
+                1. 業務進度分析：根據專案狀態和活動，判斷整體執行進度。
+                2. 費用花費分析：總結所有專案的財務狀況，指出預算使用率高低或超支專案。
+                3. 建議與提醒：根據計畫的時間範圍 (114/09/01 - 115/12/31) 和當前執行狀況，提供專業的費用控制、進度推進建議。
+                請以 AI 助理的角度，使用親切且專業的語氣，使用繁體中文，報告格式請使用 Markdown。`;
+            
+            const userQuery = `請分析以下專案數據並生成報告:\n\n總專案數: ${totalMetrics.totalProjects}\n總預算: ${totalMetrics.totalBudget}\n\n詳細專案數據:\n${projectSummaries}`;
+            
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            try {
+                // Exponential Backoff implementation (omitted for brevity, but required in production)
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "AI 報告生成失敗。";
+                
+                outputDiv.innerHTML = `<div class="prose max-w-none">${text.replace(/\n/g, '<br>')}</div>`;
+                
+            } catch (error) {
+                console.error("AI API call failed:", error);
+                outputDiv.innerHTML = '<p class="text-red-600">連線錯誤或 API 呼叫失敗，請稍後再試。</p>';
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                generateButton.disabled = false;
+            }
+        };
+
+
+        // 7. Information Exchange View (Public Messaging/Blog)
+        const renderExchange = () => {
+            const html = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Message Feed -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-gray-800">資訊交流留言區</h2>
+                        <div id="message-feed" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+                            ${exchangeMessages.length === 0 ? '<p class="text-gray-500 text-center py-12">目前沒有留言。</p>' : 
+                                exchangeMessages.map(m => {
+                                    const isCurrentUser = m.userId === userId;
+                                    const timestamp = m.timestamp?.toDate ? m.timestamp.toDate().toLocaleString('zh-TW') : '剛剛';
+                                    const bgColor = isCurrentUser ? 'bg-indigo-50' : 'bg-gray-50';
+                                    const borderColor = isCurrentUser ? 'border-indigo-400' : 'border-gray-300';
+                                    
+                                    return `
+                                        <div class="p-3 rounded-lg border-l-4 ${bgColor} ${borderColor} shadow-sm">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <p class="text-xs font-semibold text-gray-700">用戶ID: ${m.userId} ${isCurrentUser ? '(您)' : ''}</p>
+                                                <p class="text-xs text-gray-500">${timestamp}</p>
+                                            </div>
+                                            <p class="text-gray-800">${m.content}</p>
+                                        </div>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- Post Form -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg h-fit">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">發表留言</h2>
+                        <form id="exchange-post-form" class="space-y-4">
+                            <textarea id="post_content" rows="4" placeholder="輸入您的文字/留言..." required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            <button type="submit" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                                發表
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.getElementById('exchange-view').innerHTML = html;
+            document.getElementById('exchange-post-form').onsubmit = handleNewMessage;
+            
+            // Scroll to the top of the message feed after rendering
+            const messageFeed = document.getElementById('message-feed');
+            if (messageFeed) messageFeed.scrollTop = 0;
+        };
+        
+        const handleNewMessage = async (e) => {
+            e.preventDefault();
+            const content = document.getElementById('post_content').value.trim();
+            if (!content) return;
+
+            const postData = {
+                userId: userId,
+                content: content,
+                timestamp: serverTimestamp(),
+            };
+            
+            try {
+                await addDoc(collection(db, getPublicCollectionPath('messages')), postData);
+                document.getElementById('post_content').value = ''; // Clear textarea
+                // Message feed will update automatically via onSnapshot
+            } catch (error) {
+                console.error("Error posting message:", error);
+                await showModal('錯誤', '發表留言失敗。');
+            }
+        };
+
+        // --- Event Listeners for Navigation ---
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const view = e.currentTarget.getAttribute('data-view');
+                switchView(view);
+            });
+        });
+
+        // Expose switchView globally for use in dynamic HTML content (e.g., project list clicks)
+        window.switchView = switchView; 
+        
+        // Expose manager handling functions globally
+        window.handleDeleteManager = handleDeleteManager; 
+        
+        // --- Initialize Dashboard on Page Load ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('頁面載入完成，初始化系統...');
+            
+            // 首先載入離線資料
+            loadOfflineData();
+            
+            // 立即渲染儀表板（使用離線資料）
+            renderDashboard();
+            
+            // 等待 Firebase 初始化完成後開始無認證模式
+            if (db) {
+                console.log('Firebase 已初始化，啟動無認證系統...');
+                await initializeNoAuthSystem();
+            } else {
+                console.error('Firebase 初始化失敗');
+            }
+        });
+        
+    </script>
+
+</body>
+</html>
+        
+    </script>
+
 </body>
 </html>
