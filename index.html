@@ -681,9 +681,7 @@
                             <p class="text-sm text-gray-600 mt-1">計畫編號：<span class="font-mono">${project.id}</span></p>
                             <p class="text-sm text-gray-600 mt-1">主持人：${project.host}　管理人：${managersDisplay}</p>
                         </div>
-                        <div>
-                            <span class="badge ${statusClass} font-bold">${statusText}</span>
-                        </div>
+                        <div><span class="badge ${statusClass} font-bold">${statusText}</span></div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
@@ -891,17 +889,21 @@
 
         // Init
         const initialize = async () => {
-            await seedInitialManagers();
-            listenToProjects();
-            listenToManagers();
-            listenToPublicMessages();
-
-            // Sidebar nav bindings
-            document.querySelectorAll('.nav-item').forEach(el => {
-                el.addEventListener('click', () => switchView(el.getAttribute('data-view')));
-            });
-
-            switchView(currentView);
+            try {
+                await seedInitialManagers();
+                listenToProjects();
+                listenToManagers();
+                listenToPublicMessages();
+                // Sidebar nav bindings
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.addEventListener('click', () => switchView(el.getAttribute('data-view')));
+                });
+                switchView(currentView);
+            } catch (e) {
+                console.error('初始化失敗：', e);
+                // 不中斷畫面：仍渲染基本頁面
+                try { switchView(currentView); } catch {}
+            }
         };
 
         initialize();
