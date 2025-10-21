@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>專案總覽系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="flex bg-gray-100 min-h-screen">
+  <!-- 側邊欄 -->
+  <aside class="w-64 bg-gray-900 text-white flex flex-col">
+    <h1 class="text-xl font-bold p-6 border-b border-gray-700">專案總覽系統</h1>
+    <nav class="flex-1 p-4 space-y-2">
+      <button onclick="showSection('dashboard')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🏠 儀表板</button>
+      <button onclick="showSection('projects')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">📁 專案管理</button>
+      <button onclick="showSection('calendar')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🗓 行事曆</button>
+      <button onclick="showSection('managers')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">👥 管理人員</button>
+      <button onclick="showSection('aiReport')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">🤖 AI 分析報告</button>
+      <button onclick="showSection('exchange')" class="block w-full text-left py-2 px-3 hover:bg-gray-700 rounded">💬 資訊交流</button>
+    </nav>
+  </aside>
+
+  <!-- 主畫面 -->
+  <main class="flex-1 p-8 overflow-y-auto">
+    <!-- 儀表板 -->
+    <section id="dashboard" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">專案儀表板</h2>
+      <div id="dashboardData" class="grid grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- 專案管理 -->
+    <section id="projects" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">專案管理</h2>
+
+      <div class="grid grid-cols-2 gap-6">
+        <!-- 左邊：專案表單 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-indigo-600 mb-4">新增 / 修改專案</h3>
+          <input id="pId" placeholder="專案ID" class="border w-full p-2 mb-2 rounded">
+          <input id="pName" placeholder="專案名稱" class="border w-full p-2 mb-2 rounded">
+          <input id="pHost" placeholder="主持人" class="border w-full p-2 mb-2 rounded">
+          <input id="pManager" placeholder="管理人" class="border w-full p-2 mb-2 rounded">
+          <input id="pPersonnel" type="number" placeholder="人事費" class="border w-full p-2 mb-2 rounded">
+          <input id="pOperating" type="number" placeholder="業務費" class="border w-full p-2 mb-2 rounded">
+          <input id="pEquipment" type="number" placeholder="設備費" class="border w-full p-2 mb-4 rounded">
+          <div class="flex space-x-2">
+            <button onclick="addOrUpdateProject()" class="bg-green-600 text-white px-4 py-2 rounded">儲存</button>
+            <button onclick="clearProjectForm()" class="bg-gray-400 text-white px-4 py-2 rounded">清除</button>
+          </div>
+        </div>
+
+        <!-- 右邊：專案清單 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">目前專案</h3>
+          <div id="projectList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 行事曆 -->
+    <section id="calendar" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">行事曆</h2>
+      <div id="eventList" class="bg-white p-6 rounded shadow"></div>
+    </section>
+
+    <!-- 管理人員 -->
+    <section id="managers" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">專案管理人</h2>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-indigo-600 mb-4">新增管理人</h3>
+          <input id="managerNameInput" placeholder="輸入姓名" class="border w-full p-2 mb-4 rounded">
+          <button onclick="addManager()" class="w-full bg-green-600 text-white py-2 rounded">新增</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">管理人清單</h3>
+          <ul id="managerList" class="space-y-2"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 分析報告 -->
+    <section id="aiReport" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">AI 分析報告</h2>
+      <div class="grid grid-cols-2 gap-6 mb-6">
+        <canvas id="costPieChart" class="bg-white p-4 rounded shadow"></canvas>
+        <canvas id="topProgressChart" class="bg-white p-4 rounded shadow"></canvas>
+      </div>
+      <div class="bg-white p-6 rounded shadow mb-6">
+        <h3 class="text-lg font-semibold mb-3">Gemini AI 自動摘要</h3>
+        <div id="aiSummary" class="text-gray-700">載入中...</div>
+      </div>
+      <div class="bg-white p-6 rounded shadow">
+        <h3 class="text-lg font-semibold mb-3">AI 自動建議區</h3>
+        <textarea id="aiInput" rows="3" class="w-full border p-2 rounded mb-3" placeholder="輸入要讓 AI 延伸分析的內容..."></textarea>
+        <button onclick="getAiFeedback()" class="bg-blue-600 text-white px-4 py-2 rounded">送出分析</button>
+        <div id="aiFeedback" class="mt-4 text-gray-700"></div>
+      </div>
+    </section>
+
+    <!-- 資訊交流 -->
+    <section id="exchange" class="hidden">
+      <h2 class="text-2xl font-bold mb-6">資訊交流</h2>
+      <div class="bg-white p-6 rounded shadow text-gray-700">
+        <p>這裡可放置公告、更新紀錄或教學文件連結。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Script -->
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyQQc0sDEySBTvAGP_XTZOQtq82iuZcP5WKoewZ2mm84LTPt9NJ6KkN-CDHwor0R6i4/exec";
+
+    function showSection(id){
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if(id==='dashboard') loadDashboard();
+      if(id==='projects') loadProjects();
+      if(id==='calendar') loadEvents();
+      if(id==='managers') loadManagers();
+      if(id==='aiReport') loadAIReport();
+    }
+
+    document.addEventListener("DOMContentLoaded",()=>showSection('dashboard'));
+
+    /* 儀表板 */
+    async function loadDashboard(){
+      const res = await fetch(`${API_URL}?action=getDashboardData`);
+      const data = await res.json();
+      const d = data.totals;
+      document.getElementById("dashboardData").innerHTML = `
+        <div class='bg-white p-6 rounded shadow'><h3>專案總數</h3><p class='text-2xl font-bold'>${d.totalProjects}</p></div>
+        <div class='bg-white p-6 rounded shadow'><h3>總預算</h3><p class='text-2xl font-bold'>${d.totalBudget}</p></div>
+        <div class='bg-white p-6 rounded shadow'><h3>已支出</h3><p class='text-2xl font-bold'>${d.totalSpent}</p></div>
+        <div class='bg-white p-6 rounded shadow'><h3>平均進度</h3><p class='text-2xl font-bold'>${d.avgProgress.toFixed(1)}%</p></div>`;
+    }
+
+    /* 專案管理 */
+    async function loadProjects(){
+      const res = await fetch(`${API_URL}?action=getDashboardData`);
+      const data = await res.json();
+      const list = document.getElementById("projectList");
+      list.innerHTML = data.projects.map(p=>`
+        <div class='p-3 border-b flex justify-between'>
+          <span><strong>${p.id}</strong> ${p.name} (${p.manager}) - ${p.progress||0}%</span>
+          <div>
+            <button onclick='fillProjectForm(${JSON.stringify(p)})' class='text-blue-500'>編輯</button>
+            <button onclick='deleteProject("${p.id}")' class='text-red-500 ml-2'>刪除</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function fillProjectForm(p){
+      for(let key in p){
+        const el=document.getElementById('p'+key.charAt(0).toUpperCase()+key.slice(1));
+        if(el) el.value=p[key];
+      }
+    }
+
+    function clearProjectForm(){
+      ["pId","pName","pHost","pManager","pPersonnel","pOperating","pEquipment"].forEach(id=>document.getElementById(id).value="");
+    }
+
+    async function addOrUpdateProject(){
+      const id=document.getElementById("pId").value.trim();
+      const name=document.getElementById("pName").value.trim();
+      if(!id||!name)return alert("請輸入專案ID與名稱！");
+      const params=new URLSearchParams({
+        id,name,
+        host:document.getElementById("pHost").value,
+        manager:document.getElementById("pManager").value,
+        personnel:document.getElementById("pPersonnel").value||0,
+        operating:document.getElementById("pOperating").value||0,
+        equipment:document.getElementById("pEquipment").value||0
+      });
+      await fetch(`${API_URL}?action=updateProject&${params.toString()}`);
+      clearProjectForm();loadProjects();loadDashboard();
+    }
+
+    async function deleteProject(id){
+      if(!confirm("確定刪除？"))return;
+      await fetch(`${API_URL}?action=deleteProject&id=${id}`);
+      loadProjects();loadDashboard();
+    }
+
+    /* 行事曆 */
+    async function loadEvents(){
+      const res=await fetch(`${API_URL}?action=getEvents`);
+      const data=await res.json();
+      document.getElementById("eventList").innerHTML=data.events.map(e=>`
+        <div class='p-3 bg-white mb-2 rounded shadow'>${e.date}：${e.item} (${e.owner})</div>`).join('');
+    }
+
+    /* 管理人 */
+    async function loadManagers(){
+      const res=await fetch(`${API_URL}?action=getManagers`);
+      const data=await res.json();
+      const list=document.getElementById("managerList");
+      list.innerHTML=data.managers.map(m=>`
+        <li class='flex justify-between items-center p-3 bg-gray-50 rounded-lg'>
+          <span>${m.managerName}</span>
+          <button onclick='deleteManager("${m.managerName}")' class='text-red-500 hover:text-red-700'>刪除</button>
+        </li>`).join('');
+    }
+
+    async function addManager(){
+      const name=document.getElementById("managerNameInput").value.trim();
+      if(!name)return alert("請輸入姓名！");
+      await fetch(`${API_URL}?action=addManager&name=${encodeURIComponent(name)}`);
+      document.getElementById("managerNameInput").value="";
+      loadManagers();
+    }
+
+    async function deleteManager(name){
+      await fetch(`${API_URL}?action=deleteManager&name=${encodeURIComponent(name)}`);
+      loadManagers();
+    }
+
+    /* AI 分析 */
+    async function loadAIReport(){
+      const res=await fetch(`${API_URL}?action=getDashboardData`);
+      const data=await res.json();
+      const d=data.totals;
+
+      new Chart(document.getElementById('costPieChart'),{
+        type:'pie',
+        data:{labels:['人事費','業務費','設備費'],datasets:[{data:[d.personnel.budget,d.operating.budget,d.equipment.budget],backgroundColor:['#f87171','#60a5fa','#34d399']}]}
+      });
+
+      const top5=data.projects.sort((a,b)=>b.progress-a.progress).slice(0,5);
+      new Chart(document.getElementById('topProgressChart'),{
+        type:'bar',
+        data:{labels:top5.map(p=>p.name),datasets:[{label:'進度 (%)',data:top5.map(p=>p.progress),backgroundColor:'#3b82f6'}]}
+      });
+
+      const summaryRes=await fetch(`${API_URL}?action=getGeminiSummary`);
+      const summary=await summaryRes.json();
+      document.getElementById("aiSummary").innerText=summary.summary;
+    }
+
+    async function getAiFeedback(){
+      const text=document.getElementById("aiInput").value.trim();
+      if(!text)return alert("請輸入分析內容！");
+      document.getElementById("aiFeedback").innerText="AI 分析中...";
+      setTimeout(()=>document.getElementById("aiFeedback").innerText=`AI 建議：「${text}」可聚焦於跨部門合作與資源優化。`,1200);
+    }
+  </script>
+</body>
+</html>
